@@ -48,20 +48,14 @@ export-env {
 
 # prompt {{{1
 $env.PROMPT_COMMAND = {||
-    let dir = match (do -i { $env.PWD | path relative-to $nu.home-dir }) {
-        null => $env.PWD
-        '' => '~'
-        $relative_pwd => ([~ $relative_pwd] | path join)
-    }
+    let dir = (home_abbrev)
 
-    let colors: record<path: string, separator: string> = match [(config use-colors), (is-admin)] {
-        [false, _] => {path: '', separator: ''}
-        [true, true] => {path: (ansi red_bold), separator: (ansi light_red_bold)}
-        [true, false] => {path: (ansi green_bold), separator: (ansi light_green_bold)}
-    }
-    let path_segment = $"($colors.path)($dir)(ansi reset)\n"
+    let segments = [
+      $"(ansi green_bold)($dir)(ansi reset)",
+      (git_segment)
+    ]
 
-    $path_segment | str replace --all (char path_sep) $"($colors.separator)/($colors.path)"
+    ($segments | str join (char space)) + "\n"
 }
 
 $env.PROMPT_INDICATOR = "λ "
@@ -95,6 +89,40 @@ $env.PROMPT_COMMAND_RIGHT = {||
 
     ([$last_exit_code, $duration_segment, $time_segment] | str join (char space))
 }
+
+def home_abbrev [] {
+  let os_name = $nu.os-info.name
+
+  let is_home_in_path = ($env.PWD | str starts-with $nu.home-dir)
+  if $is_home_in_path {
+    if ($os_name =~ "windows") {
+      let home = ($nu.home-dir | str replace -ar '\\' '/')
+      let pwd = ($env.PWD | str replace -ar '\\' '/')
+      $pwd | str replace $home '~'
+    } else {
+      $env.PWD | str replace $nu.home-dir '~'
+    }
+  } else {
+    if ($os_name =~ "windows") {
+      # remove the C: from the path
+      $env.PWD | str replace -ar '\\' '/' | str substring 2..
+    } else {
+      $env.PWD
+    }
+  }
+}
+
+def git_segment [] {
+  let gs = (gstat --no-tag)
+  let branch_name = ($gs | get branch)
+
+  if $branch_name == "no_branch" {
+    return ""
+  } else {
+    $"(ansi purple)(char -u e0a0) ($branch_name)(ansi reset)"
+  }
+}
+
 # }}}
 
 if ($nu.os-info.name == "windows") { # {{{ 1
@@ -117,19 +145,19 @@ export-env {
     LIB: $"($MSVC_BASE)VC/Tools/MSVC/($VCTOOLS_VERSION)/lib/x64;($MSVC_BASE)Windows Kits/10/Lib/($WINDOWS_SDK_VERSION)/ucrt/x64;($MSVC_BASE)Windows Kits/10/Lib/($WINDOWS_SDK_VERSION)/um/x64"
   }
 }
-$env.path ++= [$"($MSVC_BASE)VC/Tools/MSVC/($VCTOOLS_VERSION)/bin/Hostx64/x64", $"($MSVC_BASE)Windows Kits/10/bin/($WINDOWS_SDK_VERSION)/x64", $"($MSVC_BASE)Windows Kits/10/bin/($WINDOWS_SDK_VERSION)/x64/ucrt"]
+$env.path ++= [$"($MSVC_BASE)VC/Tools/MSVC/($VCTOOLS_VERSION)/bin/Hostx64/x64" $"($MSVC_BASE)Windows Kits/10/bin/($WINDOWS_SDK_VERSION)/x64" $"($MSVC_BASE)Windows Kits/10/bin/($WINDOWS_SDK_VERSION)/x64/ucrt"]
 # }}}
 # LLVM {{{2
-let MINGW_ARCH = "x86_64-w64-mingw32"
-export-env {
-  load-env {
-    EXE: ".exe"
-    MINGW_ARCH: "x86_64-w64-mingw32"
-    PKG_CONFIG_PATH: [$"($env.HOME)/sdl/($MINGW_ARCH)/lib/pkgconfig"]
-  }
-}
+# let MINGW_ARCH = "x86_64-w64-mingw32"
+# export-env {
+#   load-env {
+#     EXE: ".exe"
+#     MINGW_ARCH: "x86_64-w64-mingw32"
+#     PKG_CONFIG_PATH: [$"($env.HOME)/sdl/($MINGW_ARCH)/lib/pkgconfig"]
+#   }
+# }
 
-$env.PATH ++= [$"($env.HOME)/llvm-mingw/bin", $"($env.HOME)/sdl/($env.MINGW_ARCH)/bin"]
+# $env.PATH ++= [$"($env.HOME)/llvm-mingw/bin", $"($env.HOME)/sdl/($env.MINGW_ARCH)/bin"]
 # }}}
 } # }}}
 
@@ -140,6 +168,7 @@ alias vr = gvim-remote
 alias ols = python ~/dotfiles/bin/open-livestream.py
 alias ii = start
 alias ytdl = yt-dlp
+alias ytdln = yt-dlp --no-download-archive
 alias dota-replay = uv run --script ~/dotfiles/bin/dota-replay
 alias p = uv run --script
 # git {{{2
@@ -298,7 +327,7 @@ def "nu-complete qb-filter" [] {
 def --env proxy [] { # {{{ 2
   let http_proxy = "http://127.0.0.1:10808"
 
-  if $env.http_proxy? == null {
+  if $env.ALL_PROXY? == null {
     export-env {
       load-env {
         ALL_PROXY: $http_proxy
@@ -339,6 +368,21 @@ def --env bm [query: string = ""] { # {{{2
   if ($target | str length) > 0 { cd $target }
 }
 # }}}
+# opencc {{{2
+def s2t [text?: string] {
+  let input = if $text == null { $in } else { $text }
+  $input | opencc -c s2hk.json
+}
+def t2s [text?: string] {
+  let input = if $text == null { $in } else { $text }
+  $input | opencc -c t2s.json
+}
+# }}}
+def copr [id: int] { # checkout a pull request {{{2
+    git fetch origin $"pull/($id)/head:pr-($id)"
+    git switch $"pr-($id)"
+}
+# }}}
 # }}}
 
 $env.path ++= ["~/bin"]
@@ -346,7 +390,7 @@ $env.path ++= ["~/bin"]
 source $"($nu.default-config-dir)/zoxide.nu"
 
 source $"($nu.default-config-dir)/completions/git.nu"
-source $"($nu.default-config-dir)/completions/rg.nu"
+# source $"($nu.default-config-dir)/completions/rg.nu"
 source $"($nu.default-config-dir)/completions/uv.nu"
 
 source ~/local.nu

@@ -266,6 +266,13 @@ user_pref("font.name.monospace.ja", "Sarasa Fixed J");
 user_pref("font.name.sans-serif.ja", "Noto Sans CJK JP");
 user_pref("font.name.serif.ja", "Noto Serif CJK JP");
 
+// user_pref("font.name.sans-serif.zh-CN", "Noto Sans CJK SC");
+// user_pref("font.name.serif.zh-CN", "Noto Serif CJK SC");
+// user_pref("font.name.sans-serif.zh-TW", "Noto Sans CJK TC");
+// user_pref("font.name.serif.zh-TW", "Noto Serif CJK TC");
+// user_pref("font.name.sans-serif.zh-HK", "Noto Sans CJK HK");
+// user_pref("font.name.serif.zh-HK", "Noto Serif CJK HK");
+
 // scale
 user_pref("layout.css.devPixelsPerPx", 2.0);
 
@@ -279,6 +286,8 @@ user_pref("reader.parse-on-load.enabled", false)
 // tab task bar
 user_pref("browser.taskbarTabs.enabled", false)
 
-
 user_pref("browser.nova.enabled", false)
 user_pref("browser.settings-redesign.enabled", false)
+
+// WebGL 也常常被廣告商拿來 device fingerprint
+user_pref("webgl.disabled", true)

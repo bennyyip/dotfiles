@@ -6,6 +6,7 @@ set -e
 
 # REPO="shinchiro/mpv-winbuild-cmake"
 REPO="zhongfly/mpv-winbuild"
+# REPO="Andarwinux/mpv-winbuild"
 INSTALL_PATH="$HOME/mpv"
 _7Z_EXE='C:/Program Files/7-Zip/7z.exe'
 
@@ -39,3 +40,5 @@ curl -L -o "$DOWNLOAD_DIR/$ARCHIVE_FILENAME" "$ARCHIVE_URL"
 echo "✓ Download complete: $DOWNLOAD_DIR/$ARCHIVE_FILENAME"
 
 "$_7Z_EXE" x -y "$DOWNLOAD_DIR/$ARCHIVE_FILENAME" "-o$INSTALL_PATH"
+
+rm -f "${INSTALL_PATH}/mpv-legacy.exe" "${INSTALL_PATH}/mpv.pdb"

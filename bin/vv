@@ -75,7 +75,7 @@ def main(files, wait_for_vim, vim_name):
 
   else:
     # fallback to gvim
-    cmd = ['gvim']
+    cmd = ['gvim', '--remote-tab-silent']
     if wait_for_vim:
       cmd.append('-f')
     cmd.extend(files)

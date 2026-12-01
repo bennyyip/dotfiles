@@ -19,3 +19,4 @@ zsh/.zcompdump
 zsh/.ZSH_CACHE_DIR
 config/nushell/history*
 zsh/.zdirs
+/config/nushell/plugin.msgpackz

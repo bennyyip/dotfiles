@@ -213,7 +213,11 @@ autocmd DocLoad ^http(s?)://pics4you.net/ hint -f Continue\ to\ image
 autocmd DocLoad ^https://www.ptt.cc/ hint -c div.over18-button-container:nth-child(2) > button:nth-child(1)
 autocmd DocLoad ^https://www.douyu.com/directory/watchHistory js setTimeout(()=>tri.excmds.hint('-Jf', '直播中'), 2000)
 " disable visibility API
-" autocmd DocLoad .* js window.addEventListener("visibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("webkitvisibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("blur",function(event){event.stopImmediatePropagation()},true);
+autocmd DocLoad ^https://live.bilibili.com/ js window.addEventListener("visibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("webkitvisibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("blur",function(event){event.stopImmediatePropagation()},true);
+autocmd DocLoad ^https://x.com/ js window.addEventListener("visibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("webkitvisibilitychange",function(event){event.stopImmediatePropagation()},true);window.addEventListener("blur",function(event){event.stopImmediatePropagation()},true);
+
+" allow select text
+" autocmd DocLoad ^https://example.com/ js document.querySelector(':root').style.setProperty("user-select", "text", "important");
 
 " stratz and d2pt
 " bindurl ^https://stratz.com/matches/.+ ;q composite js window.location.pathname.split("/").pop() | yank

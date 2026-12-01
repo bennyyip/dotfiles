@@ -7,4 +7,4 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\vv\shell]
 [HKEY_CLASSES_ROOT\vv\shell\open]
 [HKEY_CLASSES_ROOT\vv\shell\open\command]
-@="\"C:\\Windows\\py.exe\" \"C:\\Users\\bennyyip\\dotfiles\\bin\\vv\" \"%1\""
+@="\"C:\\Users\\bennyyip\\AppData\\Roaming\\uv\\python\\cpython-3.15-windows-x86_64-none\\python.exe\" \"C:\\Users\\bennyyip\\dotfiles\\bin\\vv\" \"%1\""
