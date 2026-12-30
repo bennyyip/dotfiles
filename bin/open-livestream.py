@@ -38,16 +38,18 @@ def get_streamer_urls():
 def run_detached_process(args, **kwargs):
     # https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags
     if "nt" == os.name:
-        creationflags = (
-            subprocess.CREATE_NO_WINDOW
-            | subprocess.CREATE_NEW_PROCESS_GROUP
-            | subprocess.DETACHED_PROCESS
+        startupinfo = subprocess.STARTUPINFO()
+        startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startupinfo.wShowWindow = subprocess.SW_HIDE
+        pkwargs = dict(
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+            startupinfo=startupinfo,
+            creationflags=subprocess.DETACHED_PROCESS
+            | subprocess.NORMAL_PRIORITY_CLASS
+            | subprocess.CREATE_BREAKAWAY_FROM_JOB,
         )
-
-        pkwargs = {
-            "close_fds": True,  # close stdin/stdout/stderr on child
-            "creationflags": creationflags,
-        }
     else:
         pkwargs = {}
 
@@ -102,6 +104,11 @@ def main():
             url,
             "best",
         ]
+
+        cookies_txt = os.path.expanduser("~/cookies.txt")
+        if os.path.exists(cookies_txt):
+            streamlink_cmd += ["--http-cookies-file", cookies_txt]
+
         if is_termux:
             player_args = [
                 "--player-external-http",
@@ -137,16 +144,11 @@ def main():
             subprocess.call(streamlink_cmd)
         else:
             if not args.no_danmu:
-                danmu_cmd = ["danmu.exe", url]
+                danmu_cmd = ["wt", "nt", "danmu.exe", url]
                 run_detached_process(danmu_cmd)
 
             print(shlex.join(streamlink_cmd))
-            subprocess.Popen(
-                streamlink_cmd,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
-            )
+            run_detached_process(streamlink_cmd)
 
 
 if __name__ == "__main__":

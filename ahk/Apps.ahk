@@ -53,7 +53,7 @@ XButton2::Space
 #HotIf ;}}}
 #HotIf WinActive("ahk_exe SumatraPDF.exe") ; {{{ 1
 XButton2::d
-XButton1:: Send "+d"
+XButton1::u
 #HotIf ;}}}
 #HotIf (WinActive("ahk_exe WindowsTerminal.exe") OR WinActive("ahk_exe gvim.exe")) ; {{{ 1
 ; unmap arrow keys

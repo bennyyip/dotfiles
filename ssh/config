@@ -15,4 +15,9 @@ Include config.local
 #     IdentityFile ~/.ssh/id_ed25519
 #     Port 443
 
+Host github.com
+    # KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+    IdentityFile ~/.ssh/id_ecdsa_github
+    IdentitiesOnly yes
+
 # vim:ft=sshconfig
